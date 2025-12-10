@@ -1,0 +1,56 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Accueil - CarRental{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container">
+        <h1 class="display-4 fw-bold mb-4">Bienvenue chez CarRental</h1>
+        <p class="lead mb-4">Louez la voiture de vos rêves en quelques clics</p>
+        {% if not app.user %}
+            <a href="{{ path('client_vehicles_list') }}" class="btn btn-light btn-lg me-3">
+                <i class="bi bi-search"></i> Voir nos véhicules
+            </a>
+            <a href="{{ path('app_register') }}" class="btn btn-outline-light btn-lg">
+                <i class="bi bi-person-plus"></i> S'inscrire
+            </a>
+        {% else %}
+            <a href="{{ path('client_vehicles_list') }}" class="btn btn-light btn-lg">
+                <i class="bi bi-search"></i> Parcourir les véhicules
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-car-front" style="font-size: 3rem; color: var(--primary-color);"></i>
+                    <h5 class="card-title mt-3">Large Sélection</h5>
+                    <p class="card-text">Plus de 100 véhicules disponibles pour tous les besoins.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-tag" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                    <h5 class="card-title mt-3">Meilleur Prix</h5>
+                    <p class="card-text">Prix compétitifs et flexibilité de paiement.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-shield-check" style="font-size: 3rem; color: #22c55e;"></i>
+                    <h5 class="card-title mt-3">Sécurité Garantie</h5>
+                    <p class="card-text">Tous nos véhicules sont assurés et vérifiés.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

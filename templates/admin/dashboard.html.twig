@@ -1,0 +1,116 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Dashboard Admin - CarRental{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <h1><i class="bi bi-speedometer2"></i> Tableau de bord administrateur</h1>
+        </div>
+    </div>
+
+    <!-- Statistiques -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Véhicules</h6>
+                    <h2 style="color: var(--primary-color);">{{ stats.totalVehicles }}</h2>
+                    <p class="text-success">{{ stats.availableVehicles }} disponibles</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Clients</h6>
+                    <h2 style="color: var(--primary-color);">{{ stats.totalCustomers }}</h2>
+                    <p class="text-danger">{{ stats.bannedCustomers }} bannés</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Réservations</h6>
+                    <h2 style="color: var(--primary-color);">{{ stats.totalReservations }}</h2>
+                    <p class="text-warning">{{ stats.pendingReservations }} en attente</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="card-title text-muted">Revenus</h6>
+                    <h2 style="color: var(--secondary-color);">{{ stats.totalRevenue }} €</h2>
+                    <p class="text-muted">Total</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Véhicules indisponibles -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Véhicules indisponibles</h5>
+                </div>
+                <div class="card-body">
+                    {% if unavailableVehicles %}
+                        <ul class="list-group list-group-flush">
+                            {% for vehicle in unavailableVehicles %}
+                                <li class="list-group-item">
+                                    <strong>{{ vehicle.brand }} {{ vehicle.model }}</strong> ({{ vehicle.year }})
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-success"><i class="bi bi-check-circle"></i> Tous les véhicules sont disponibles!</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Réservations urgentes -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-clock"></i> Réservations urgentes</h5>
+                </div>
+                <div class="card-body">
+                    {% if urgentReservations %}
+                        <ul class="list-group list-group-flush">
+                            {% for reservation in urgentReservations %}
+                                <li class="list-group-item">
+                                    <strong>{{ reservation.vehicle.brand }} {{ reservation.vehicle.model }}</strong>
+                                    <br><small>Commence le {{ reservation.startDate|date('d/m/Y') }}</small>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-success"><i class="bi bi-check-circle"></i> Aucune réservation urgente.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu rapide -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <h5>Gestion</h5>
+            <a href="{{ path('admin_vehicles_list') }}" class="btn btn-outline-primary me-2 mb-2">
+                <i class="bi bi-car-front"></i> Gérer les véhicules
+            </a>
+            <a href="{{ path('admin_reservations_list') }}" class="btn btn-outline-primary me-2 mb-2">
+                <i class="bi bi-calendar3"></i> Gérer les réservations
+            </a>
+            <a href="{{ path('admin_clients_list') }}" class="btn btn-outline-primary me-2 mb-2">
+                <i class="bi bi-people"></i> Gérer les clients
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

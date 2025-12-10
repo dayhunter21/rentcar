@@ -1,0 +1,81 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Nos véhicules - CarRental{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="bi bi-car-front"></i> Nos véhicules disponibles</h1>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="brand" class="form-control" placeholder="Marque" 
+                           value="{{ filters.brand ?? '' }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="fuel" class="form-control">
+                        <option value="">-- Tous les carburants --</option>
+                        <option value="gasoline" {% if filters.fuel == 'gasoline' %}selected{% endif %}>Essence</option>
+                        <option value="diesel" {% if filters.fuel == 'diesel' %}selected{% endif %}>Diesel</option>
+                        <option value="electric" {% if filters.fuel == 'electric' %}selected{% endif %}>Électrique</option>
+                        <option value="hybrid" {% if filters.fuel == 'hybrid' %}selected{% endif %}>Hybride</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="number" name="maxPrice" class="form-control" placeholder="Prix max/jour" 
+                           value="{{ filters.maxPrice ?? '' }}" step="10">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if vehicles %}
+        <div class="row">
+            {% for vehicle in vehicles %}
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        {% if vehicle.images|length > 0 %}
+                            <img src="{{ asset(vehicle.images.first.filename) }}" class="card-img-top" alt="{{ vehicle.brand }} {{ vehicle.model }}" style="height: 250px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                                <i class="bi bi-image text-white" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ vehicle.brand }} {{ vehicle.model }}</h5>
+                            <p class="text-muted">{{ vehicle.year }}</p>
+                            
+                            <div class="mb-3">
+                                <span class="badge bg-info">{{ vehicle.fuel }}</span>
+                                <span class="badge bg-secondary">{{ vehicle.mileage }} km</span>
+                            </div>
+
+                            <p class="card-text">{{ vehicle.description|slice(0, 100) }}...</p>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h4 mb-0" style="color: var(--primary-color);">
+                                    {{ vehicle.pricePerDay }} €<small>/jour</small>
+                                </span>
+                                <a href="{{ path('client_vehicle_detail', {id: vehicle.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucun véhicule ne correspond à vos critères.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

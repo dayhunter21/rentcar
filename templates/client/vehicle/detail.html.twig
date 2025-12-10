@@ -1,0 +1,59 @@
+{% extends "base.html.twig" %}
+
+{% block title %}{{ vehicle.brand }} {{ vehicle.model }} - CarRental{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-6">
+            {% if vehicle.images|length > 0 %}
+                <img src="{{ asset(vehicle.images.first.filename) }}" class="img-fluid rounded" alt="{{ vehicle.brand }}">
+            {% else %}
+                <div class="bg-secondary rounded d-flex align-items-center justify-content-center" style="height: 500px;">
+                    <i class="bi bi-image text-white" style="font-size: 5rem;"></i>
+                </div>
+            {% endif %}
+
+            {% if vehicle.images|length > 1 %}
+                <div class="mt-3">
+                    <p class="text-muted">{{ vehicle.images|length }} photos disponibles</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-md-6">
+            <h1>{{ vehicle.brand }} {{ vehicle.model }}</h1>
+            <p class="text-muted">Année {{ vehicle.year }}</p>
+
+            <div class="mb-4">
+                <span class="badge bg-info" style="font-size: 1rem;">{{ vehicle.fuel }}</span>
+                <span class="badge bg-secondary" style="font-size: 1rem;">{{ vehicle.mileage }} km</span>
+                <span class="badge bg-success" style="font-size: 1rem;">
+                    <i class="bi bi-check-circle"></i> Disponible
+                </span>
+            </div>
+
+            <h3 class="mb-4" style="color: var(--primary-color);">
+                {{ vehicle.pricePerDay }} €<small>/jour</small>
+            </h3>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5>Description</h5>
+                    <p>{{ vehicle.description }}</p>
+                </div>
+            </div>
+
+            {% if app.user %}
+                <a href="{{ path('client_reservation_create', {vehicleId: vehicle.id}) }}" class="btn btn-lg btn-primary w-100">
+                    <i class="bi bi-calendar-check"></i> Réserver maintenant
+                </a>
+            {% else %}
+                <a href="{{ path('app_login') }}" class="btn btn-lg btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter pour réserver
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

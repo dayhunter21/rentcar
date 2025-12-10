@@ -1,0 +1,88 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Détails de la réservation - CarRental{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-calendar-check"></i> Réservation #{{ reservation.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Informations véhicule -->
+                    <div class="mb-4">
+                        <h5><i class="bi bi-car-front"></i> Véhicule</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>{{ reservation.vehicle.brand }} {{ reservation.vehicle.model }}</h6>
+                                <p class="text-muted mb-0">Année: {{ reservation.vehicle.year }} | Carburant: {{ reservation.vehicle.fuel }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dates -->
+                    <div class="mb-4">
+                        <h5><i class="bi bi-calendar-event"></i> Dates</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p><strong>Du:</strong> {{ reservation.startDate|date('d/m/Y') }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p><strong>Au:</strong> {{ reservation.endDate|date('d/m/Y') }}</p>
+                                    </div>
+                                </div>
+                                <p><strong>Durée:</strong> {{ reservation.durationDays }} jour(s)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarification -->
+                    <div class="mb-4">
+                        <h5><i class="bi bi-cash"></i> Tarification</h5>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <p>Prix par jour: <strong>{{ reservation.vehicle.pricePerDay }} €</strong></p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p>Durée: <strong>{{ reservation.durationDays }} jour(s)</strong></p>
+                                    </div>
+                                </div>
+                                <hr>
+                                <h5 style="color: var(--primary-color);">Prix total: {{ reservation.totalPrice }} €</h5>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statut -->
+                    <div class="mb-4">
+                        <h5><i class="bi bi-info-circle"></i> Statut</h5>
+                        <p>
+                            {% if reservation.status == 'pending' %}
+                                <span class="badge bg-warning" style="font-size: 1rem;">En attente de confirmation</span>
+                            {% elseif reservation.status == 'confirmed' %}
+                                <span class="badge bg-success" style="font-size: 1rem;">Confirmée</span>
+                            {% elseif reservation.status == 'completed' %}
+                                <span class="badge bg-info" style="font-size: 1rem;">Complétée</span>
+                            {% elseif reservation.status == 'cancelled' %}
+                                <span class="badge bg-danger" style="font-size: 1rem;">Annulée</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="{{ path('client_reservations_list') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à mes réservations
+        </a>
+    </div>
+</div>
+{% endblock %}

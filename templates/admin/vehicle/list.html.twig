@@ -1,0 +1,101 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Gestion des véhicules - CarRental{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1><i class="bi bi-car-front"></i> Gestion des véhicules</h1>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{{ path('admin_vehicle_create') }}" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> Ajouter un véhicule
+            </a>
+        </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" name="brand" class="form-control" placeholder="Marque" 
+                           value="{{ filters.brand ?? '' }}">
+                </div>
+                <div class="col-md-4">
+                    <select name="fuel" class="form-control">
+                        <option value="">-- Tous les carburants --</option>
+                        <option value="gasoline" {% if filters.fuel == 'gasoline' %}selected{% endif %}>Essence</option>
+                        <option value="diesel" {% if filters.fuel == 'diesel' %}selected{% endif %}>Diesel</option>
+                        <option value="electric" {% if filters.fuel == 'electric' %}selected{% endif %}>Électrique</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tableau des véhicules -->
+    {% if vehicles %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Marque/Modèle</th>
+                        <th>Année</th>
+                        <th>Carburant</th>
+                        <th>Kilométrage</th>
+                        <th>Prix/jour</th>
+                        <th>Disponibilité</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for vehicle in vehicles %}
+                        <tr>
+                            <td><strong>{{ vehicle.brand }} {{ vehicle.model }}</strong></td>
+                            <td>{{ vehicle.year }}</td>
+                            <td>{{ vehicle.fuel }}</td>
+                            <td>{{ vehicle.mileage }} km</td>
+                            <td>{{ vehicle.pricePerDay }} €</td>
+                            <td>
+                                {% if vehicle.isAvailable %}
+                                    <span class="badge bg-success">Disponible</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Indisponible</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('admin_vehicle_edit', {id: vehicle.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil"></i> Éditer
+                                </a>
+                                <form method="post" action="{{ path('admin_vehicle_toggle', {id: vehicle.id}) }}" style="display: inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('toggle' ~ vehicle.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-arrow-repeat"></i> Basculer
+                                    </button>
+                                </form>
+                                <form method="post" action="{{ path('admin_vehicle_delete', {id: vehicle.id}) }}" style="display: inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ vehicle.id) }}">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Êtes-vous sûr?')">
+                                        <i class="bi bi-trash"></i> Supprimer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucun véhicule trouvé.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

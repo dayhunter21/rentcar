@@ -1,0 +1,62 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Gestion des clients - CarRental{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <h1 class="mb-4"><i class="bi bi-people"></i> Gestion des clients</h1>
+
+    {% if clients %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Nom</th>
+                        <th>Email</th>
+                        <th>Téléphone</th>
+                        <th>Inscrit le</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                        <tr>
+                            <td><strong>{{ client.firstName }} {{ client.lastName }}</strong></td>
+                            <td>{{ client.email }}</td>
+                            <td>{{ client.phone ?? 'N/A' }}</td>
+                            <td>{{ client.createdAt|date('d/m/Y') }}</td>
+                            <td>
+                                {% if client.isBanned %}
+                                    <span class="badge bg-danger">Banné</span>
+                                {% else %}
+                                    <span class="badge bg-success">Actif</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('admin_client_view', {id: client.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+                                <form method="post" action="{{ path('admin_client_toggle_ban', {id: client.id}) }}" style="display: inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('ban' ~ client.id) }}">
+                                    <button type="submit" class="btn btn-sm {% if client.isBanned %}btn-outline-success{% else %}btn-outline-danger{% endif %}">
+                                        {% if client.isBanned %}
+                                            <i class="bi bi-check-circle"></i> Réactiver
+                                        {% else %}
+                                            <i class="bi bi-exclamation-triangle"></i> Bannir
+                                        {% endif %}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucun client trouvé.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

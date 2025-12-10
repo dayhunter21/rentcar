@@ -1,0 +1,98 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Gestion des réservations - CarRental{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <h1 class="mb-4"><i class="bi bi-calendar3"></i> Gestion des réservations</h1>
+
+    <!-- Filtres par statut -->
+    <div class="btn-group mb-4" role="group">
+        <a href="{{ path('admin_reservations_list', {status: 'all'}) }}" 
+           class="btn btn-outline-primary {% if currentStatus == 'all' %}active{% endif %}">
+            Toutes
+        </a>
+        <a href="{{ path('admin_reservations_list', {status: 'pending'}) }}" 
+           class="btn btn-outline-warning {% if currentStatus == 'pending' %}active{% endif %}">
+            En attente
+        </a>
+        <a href="{{ path('admin_reservations_list', {status: 'confirmed'}) }}" 
+           class="btn btn-outline-success {% if currentStatus == 'confirmed' %}active{% endif %}">
+            Confirmées
+        </a>
+        <a href="{{ path('admin_reservations_list', {status: 'completed'}) }}" 
+           class="btn btn-outline-info {% if currentStatus == 'completed' %}active{% endif %}">
+            Complétées
+        </a>
+    </div>
+
+    <!-- Tableau -->
+    {% if reservations %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Client</th>
+                        <th>Véhicule</th>
+                        <th>Dates</th>
+                        <th>Durée</th>
+                        <th>Prix</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>
+                                <strong>{{ reservation.user.firstName }} {{ reservation.user.lastName }}</strong>
+                                <br><small>{{ reservation.user.email }}</small>
+                            </td>
+                            <td>{{ reservation.vehicle.brand }} {{ reservation.vehicle.model }}</td>
+                            <td>
+                                {{ reservation.startDate|date('d/m/Y') }} - {{ reservation.endDate|date('d/m/Y') }}
+                            </td>
+                            <td>{{ reservation.durationDays }} j</td>
+                            <td><strong>{{ reservation.totalPrice }} €</strong></td>
+                            <td>
+                                {% if reservation.status == 'pending' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                {% elseif reservation.status == 'confirmed' %}
+                                    <span class="badge bg-success">Confirmée</span>
+                                {% elseif reservation.status == 'completed' %}
+                                    <span class="badge bg-info">Complétée</span>
+                                {% elseif reservation.status == 'cancelled' %}
+                                    <span class="badge bg-danger">Annulée</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('admin_reservation_view', {id: reservation.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+                                {% if reservation.status == 'pending' %}
+                                    <form method="post" action="{{ path('admin_reservation_confirm', {id: reservation.id}) }}" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('confirm' ~ reservation.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-check-circle"></i> Confirmer
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{{ path('admin_reservation_reject', {id: reservation.id}) }}" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('reject' ~ reservation.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-x-circle"></i> Rejeter
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Aucune réservation avec ce statut.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

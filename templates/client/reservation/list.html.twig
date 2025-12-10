@@ -1,0 +1,74 @@
+{% extends "base.html.twig" %}
+
+{% block title %}Mes réservations - CarRental{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <h1 class="mb-4"><i class="bi bi-calendar3"></i> Mes réservations</h1>
+
+    {% if reservations %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Véhicule</th>
+                        <th>Dates</th>
+                        <th>Durée</th>
+                        <th>Prix total</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reservation in reservations %}
+                        <tr>
+                            <td>
+                                <strong>{{ reservation.vehicle.brand }} {{ reservation.vehicle.model }}</strong>
+                                <br><small class="text-muted">{{ reservation.vehicle.year }}</small>
+                            </td>
+                            <td>
+                                {{ reservation.startDate|date('d/m/Y') }}<br>
+                                au<br>
+                                {{ reservation.endDate|date('d/m/Y') }}
+                            </td>
+                            <td>{{ reservation.durationDays }} jour(s)</td>
+                            <td><strong>{{ reservation.totalPrice }} €</strong></td>
+                            <td>
+                                {% if reservation.status == 'pending' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                {% elseif reservation.status == 'confirmed' %}
+                                    <span class="badge bg-success">Confirmée</span>
+                                {% elseif reservation.status == 'completed' %}
+                                    <span class="badge bg-info">Complétée</span>
+                                {% elseif reservation.status == 'cancelled' %}
+                                    <span class="badge bg-danger">Annulée</span>
+                                {% elseif reservation.status == 'rejected' %}
+                                    <span class="badge bg-dark">Rejetée</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ path('client_reservation_detail', {id: reservation.id}) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> Détails
+                                </a>
+                                {% if reservation.status in ['pending', 'confirmed'] %}
+                                    <form method="post" action="{{ path('client_reservation_cancel', {id: reservation.id}) }}" style="display: inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ reservation.id) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Êtes-vous sûr?')">
+                                            <i class="bi bi-x-circle"></i> Annuler
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> Vous n'avez pas encore de réservations. 
+            <a href="{{ path('client_vehicles_list') }}">Consultez nos véhicules</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
