@@ -32,7 +32,7 @@
                                 {{ reservation.endDate|date('d/m/Y') }}
                             </td>
                             <td>{{ reservation.durationDays }} jour(s)</td>
-                            <td><strong>{{ reservation.totalPrice }} €</strong></td>
+                            <td><strong>{{ reservation.totalPrice }} DT</strong></td>
                             <td>
                                 {% if reservation.status == 'pending' %}
                                     <span class="badge bg-warning">En attente</span>

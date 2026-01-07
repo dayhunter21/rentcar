@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Facture - Réservation{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Facture</h1>
+
+    {% if invoice %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <p><strong>Facture numéro:</strong> {{ invoice.id }}</p>
+                <p><strong>Montant:</strong> {{ invoice.amount }} €</p>
+                <p><strong>Date d'émission:</strong> {{ invoice.issuedAt|date('Y-m-d') }}</p>
+                <p><strong>Statut:</strong> {{ invoice.status }}</p>
+            </div>
+        </div>
+
+        {% if invoice.filename %}
+            <a href="{{ asset(invoice.filename) }}" class="btn btn-primary" target="_blank">Télécharger la facture (PDF)</a>
+        {% else %}
+            <a href="{{ path('client_reservation_invoice_download', {id: invoice.id}) }}" class="btn btn-primary">Générer / Télécharger la facture PDF</a>
+        {% endif %}
+
+    {% else %}
+        <div class="alert alert-info">Aucune facture disponible pour cette réservation.</div>
+    {% endif %}
+
+    <a href="{{ path('client_reservations_list') }}" class="btn btn-secondary mt-3">Retour</a>
+</div>
+{% endblock %}

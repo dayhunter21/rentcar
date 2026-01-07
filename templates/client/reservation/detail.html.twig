@@ -47,14 +47,14 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <p>Prix par jour: <strong>{{ reservation.vehicle.pricePerDay }} €</strong></p>
+                                        <p>Prix par jour: <strong>{{ reservation.vehicle.pricePerDay }} DT</strong></p>
                                     </div>
                                     <div class="col-md-6">
                                         <p>Durée: <strong>{{ reservation.durationDays }} jour(s)</strong></p>
                                     </div>
                                 </div>
                                 <hr>
-                                <h5 style="color: var(--primary-color);">Prix total: {{ reservation.totalPrice }} €</h5>
+                                <h5 style="color: var(--primary-color);">Prix total: {{ reservation.totalPrice }} DT</h5>
                             </div>
                         </div>
                     </div>
@@ -83,6 +83,18 @@
         <a href="{{ path('client_reservations_list') }}" class="btn btn-secondary">
             <i class="bi bi-arrow-left"></i> Retour à mes réservations
         </a>
+
+        {% if reservation.status == 'pending' %}
+            <a href="{{ path('client_reservation_pay', {id: reservation.id}) }}" class="btn btn-primary ms-2">
+                <i class="bi bi-credit-card"></i> Payer la réservation
+            </a>
+        {% endif %}
+
+        {% if reservation.invoice %}
+            <a href="{{ path('client_reservation_invoice', {id: reservation.id}) }}" class="btn btn-outline-secondary ms-2">
+                <i class="bi bi-file-earmark-text"></i> Voir la facture
+            </a>
+        {% endif %}
     </div>
 </div>
 {% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement - Réservation{% endblock %}
+
+{% block body %}
+<div class="container mt-4">
+    <h1>Paiement de la réservation</h1>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <p><strong>Véhicule:</strong> {{ reservation.vehicle.name }}</p>
+            <p><strong>Période:</strong> {{ reservation.startDate|date('Y-m-d') }} → {{ reservation.endDate|date('Y-m-d') }}</p>
+            <p><strong>Montant à payer:</strong> {{ reservation.totalPrice }} €</p>
+            <p><strong>Statut:</strong> {{ reservation.status }}</p>
+        </div>
+    </div>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+    {{ form_end(form) }}
+
+    <a href="{{ path('client_reservations_list') }}" class="btn btn-secondary mt-3">Retour</a>
+</div>
+{% endblock %}

@@ -45,11 +45,50 @@ Une plateforme web MVC moderne construite avec **Symfony 7** pour la gestion de 
 
 ## 🛠 Installation
 
+## 🧾 Invoice & Payment (admin)
+
+- Nouvelle entité **Invoice** (Facture) liée 1:1 à `Reservation`.
+- CRUD Admin pour **Invoice** disponible sous `/admin/invoices` (list/create/view/edit/delete).
+- CRUD Admin pour **Payment** disponible sous `/admin/payments` (view/edit/delete).
+- **Payment gateway** : implémentation locale `FakePaymentGateway` qui simule les opérations `charge` et `refund` (pas d'appel à une API externe).
+
+> Note: Les fixtures incluent une facture et un paiement d'exemple pour la première réservation.
+### Client - Paiement (nouveau)
+
+Les clients peuvent payer une réservation en attente via la page de paiement :
+
+- GET `/reservations/{id}/pay` affiche un formulaire sécurisé (CSRF) avec les méthodes prises en charge (carte / PayPal).
+- Le serveur vérifie le montant côté serveur (ne fait pas confiance aux données du client), crée un `Payment` et appelle la gateway (`FakePaymentGateway`).
+- **Comportement automatique** : si la transaction est réussie, la réservation est automatiquement confirmée (`status = confirmed`) et une **facture** est automatiquement générée et envoyée par e-mail au client. Un PDF de la facture est généré si `Dompdf` est installé et est disponible en téléchargement depuis la page de la réservation.
+
+> En développement, `FakePaymentGateway` simule une transaction réussie et génère un `transactionId`.
+### Administration (rapide)
+
+- Accédez au **Tableau de bord admin** via le menu Admin (si vous êtes admin).
+- Raccourcis ajoutés : **Factures** (/admin/invoices) et **Paiements** (/admin/payments) depuis le tableau de bord et le menu Admin de la navbar.
+- Le gateway de paiement `FakePaymentGateway` est utilisé en développement : il simule la création d'un `transactionId` et change le statut (`completed` / `refunded`).
+
+### Génération PDF (optionnel)
+
+Un endpoint est disponible pour générer un PDF de la facture : `/admin/invoices/{id}/pdf` (admin seulement).
+
+Pour activer la génération PDF, installez Dompdf :
+
+```bash
+composer require dompdf/dompdf
+```
+
+Si Dompdf n'est pas installé, l'endpoint redirigera vers la vue de la facture et affichera un message d'information.
+
+## 🛠 Installation
+
 ### Prérequis
 - PHP 8.3+
 - MySQL 8.0+ ou MariaDB 10.11+
 - Composer
 - Symfony CLI
+
+> Note: The test suite requires PHP 8.3. If your local PHP is older, run tests inside a PHP 8.3 container (Docker) or use GitHub Actions/CI which runs tests in a newer PHP environment.
 
 ### Étapes d'installation
 
