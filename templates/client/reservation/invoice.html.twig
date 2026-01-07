@@ -19,7 +19,9 @@
         {% if invoice.filename %}
             <a href="{{ asset(invoice.filename) }}" class="btn btn-primary" target="_blank">Télécharger la facture (PDF)</a>
         {% else %}
-            <a href="{{ path('client_reservation_invoice_download', {id: invoice.id}) }}" class="btn btn-primary">Générer / Télécharger la facture PDF</a>
+            <form method="get" action="{{ path('client_reservation_invoice_download', {id: invoice.id}) }}" style="display:inline">
+                <button class="btn btn-primary">Générer / Télécharger la facture PDF</button>
+            </form>
         {% endif %}
 
     {% else %}

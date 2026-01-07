@@ -17,6 +17,9 @@
 
     {{ form_start(form) }}
         {{ form_widget(form) }}
+        {% for error in form.vars.errors %}
+            <div class="alert alert-danger mt-2">{{ error.message }}</div>
+        {% endfor %}
     {{ form_end(form) }}
 
     <a href="{{ path('client_reservations_list') }}" class="btn btn-secondary mt-3">Retour</a>

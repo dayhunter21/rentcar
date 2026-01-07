@@ -41,6 +41,12 @@ class ReservationController extends AbstractController
             return $this->redirectToRoute('client_reservation_detail', ['id' => $reservation->getId()]);
         }
 
+        // Prevent double payment (idempotency)
+        if ($reservation->getPayment() !== null) {
+            $this->addFlash('error', 'Cette réservation a déjà été payée.');
+            return $this->redirectToRoute('client_reservation_detail', ['id' => $reservation->getId()]);
+        }
+
         $form = $this->createForm(\App\Form\PaymentCheckoutType::class);
         $form->handleRequest($request);
 
