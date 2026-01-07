@@ -59,7 +59,7 @@ Les clients peuvent payer une réservation en attente via la page de paiement :
 
 - GET `/reservations/{id}/pay` affiche un formulaire sécurisé (CSRF) avec les méthodes prises en charge (carte / PayPal).
 - Le serveur vérifie le montant côté serveur (ne fait pas confiance aux données du client), crée un `Payment` et appelle la gateway (`FakePaymentGateway`).
-- **Comportement automatique** : si la transaction est réussie, la réservation est automatiquement confirmée (`status = confirmed`) et une **facture** est automatiquement générée et envoyée par e-mail au client. Un PDF de la facture est généré si `Dompdf` est installé et est disponible en téléchargement depuis la page de la réservation.
+- **Comportement automatique** : si la transaction est réussie, la réservation est automatiquement confirmée (`status = confirmed`), un **paiement** est créé (`status = completed`), et une **facture** est automatiquement générée (`status = paid`) et envoyée par e-mail au client. Un PDF de la facture est généré si `Dompdf` est installé et est disponible en téléchargement depuis la page de la réservation.
 
 > En développement, `FakePaymentGateway` simule une transaction réussie et génère un `transactionId`.
 ### Administration (rapide)

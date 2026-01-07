@@ -76,7 +76,8 @@ class ReservationController extends AbstractController
                 $invoice->setReservation($reservation);
                 $invoice->setAmount($amount);
                 $invoice->setIssuedAt(new \DateTimeImmutable());
-                $invoice->setStatus('issued');
+                // Mark invoice as paid since payment succeeded
+                $invoice->setStatus('paid');
 
                 $this->em->persist($invoice);
                 $this->em->flush();

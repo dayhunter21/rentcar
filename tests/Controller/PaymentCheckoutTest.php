@@ -77,6 +77,7 @@ class PaymentCheckoutTest extends WebTestCase
         // Invoice should be created
         $invoice = $em->getRepository(\App\Entity\Invoice::class)->findOneBy(['reservation' => $reservation]);
         $this->assertNotNull($invoice, 'An invoice should be created after successful payment.');
+        $this->assertEquals('paid', $invoice->getStatus(), 'Invoice status should be "paid" after successful payment.');
 
         // If Dompdf available, filename should be set
         if (class_exists(\Dompdf\Dompdf::class)) {
