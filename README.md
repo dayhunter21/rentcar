@@ -129,6 +129,35 @@ symfony server:start
 
 Accédez à `http://localhost:8000`
 
+---
+
+## 🧪 Exécuter les tests localement (PHP 8.3 via Docker)
+
+Le projet requiert PHP 8.3 pour exécuter la suite de tests. Si votre PHP local est plus ancien, utilisez l'environnement Docker mis en place pour exécuter les tests de manière reproductible.
+
+- Avec Makefile (Linux/macOS / WSL):
+
+```bash
+make test
+```
+
+- Avec PowerShell (Windows):
+
+```powershell
+.\docker-test.ps1
+```
+
+Ce setup démarre un conteneur PHP 8.3, une base MySQL de test et MailHog pour capter les e-mails, exécute les migrations, charge les fixtures (si présentes) puis lance PHPUnit.
+
+Pour arrêter et supprimer les conteneurs de test:
+
+```bash
+make test-down
+```
+
+---
+
+
 ## 📁 Structure du Projet
 
 ```

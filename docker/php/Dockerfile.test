@@ -1,0 +1,20 @@
+FROM php:8.3-cli
+
+# Install system deps and PHP extensions required by the project
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    libzip-dev \
+    libicu-dev \
+    libpng-dev \
+    libxml2-dev \
+    mysql-client \
+ && docker-php-ext-install pdo_mysql intl zip
+
+# Install composer (from official composer image)
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+# Use non-root user if desired (keep as root for simplicity in CI)
+CMD ["bash"]

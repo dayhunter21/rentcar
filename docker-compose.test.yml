@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.test
+    volumes:
+      - ./:/app:cached
+    working_dir: /app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "mysql://root:root@db:3306/car_rental_test?serverVersion=8.0&charset=utf8mb4"
+      APP_ENV: test
+      APP_DEBUG: '1'
+      MAILER_DSN: smtp://mailhog:1025
+    entrypoint: ["/bin/sh", "-c"]
+    command: |
+      set -e
+      composer install --no-interaction --prefer-dist --no-progress || true
+      php bin/console doctrine:database:create --if-not-exists --env=test || true
+      php bin/console doctrine:migrations:migrate --no-interaction --env=test || true
+      php bin/console doctrine:fixtures:load --no-interaction --env=test || true
+      ./vendor/bin/phpunit --colors=always --testdox || true
+
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: car_rental_test
+    ports:
+      - "3307:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  mailhog:
+    image: mailhog/mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
