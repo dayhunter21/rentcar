@@ -62,9 +62,12 @@ class PaymentCheckoutTest extends WebTestCase
 
         $client->submit($form);
 
-        // Should redirect to detail page
+        // Should redirect (to invoice page)
         $this->assertTrue($client->getResponse()->isRedirection());
         $client->followRedirect();
+
+        // The invoice page should be displayed
+        $this->assertSelectorTextContains('h1', 'Facture');
 
         // Refresh entities
         $em->refresh($reservation);

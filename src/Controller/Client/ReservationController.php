@@ -44,7 +44,15 @@ class ReservationController extends AbstractController
         $form = $this->createForm(\App\Form\PaymentCheckoutType::class);
         $form->handleRequest($request);
 
-        if ($form->isSubmitted() && $form->isValid()) {
+        if ($form->isSubmitted()) {
+            if (!$form->isValid()) {
+                $this->addFlash('error', 'Formulaire invalide. Veuillez réessayer.');
+                return $this->render('client/reservation/pay.html.twig', [
+                    'reservation' => $reservation,
+                    'form' => $form->createView(),
+                ]);
+            }
+
             $data = $form->getData();
             $method = $data['method'] ?? 'card';
 
@@ -64,6 +72,7 @@ class ReservationController extends AbstractController
             try {
                 $success = $this->paymentGateway->charge($payment);
             } catch (\Throwable $e) {
+                $this->get('logger')->error('Payment charge failed: ' . $e->getMessage());
                 $success = false;
             }
 
@@ -121,11 +130,12 @@ class ReservationController extends AbstractController
 
                     $this->mailer->send($email);
                 } catch (\Throwable $e) {
-                    // non-fatal: log or ignore for now
+                    $this->get('logger')->warning('Failed to send invoice email: ' . $e->getMessage());
                 }
 
                 $this->addFlash('success', 'Paiement effectué et réservation confirmée. Une facture a été générée et envoyée.');
-                return $this->redirectToRoute('client_reservation_detail', ['id' => $reservation->getId()]);
+                // Redirect to the invoice page so user can immediately view/download it
+                return $this->redirectToRoute('client_reservation_invoice', ['id' => $reservation->getId()]);
             }
 
             $this->addFlash('error', 'Le paiement a échoué.');
