@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test:
+    name: Run test suite
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: car_rental_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -uroot -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.3
+          extensions: mbstring, intl, pdo_mysql, zip, xml
+
+      - name: Install system deps
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends git unzip default-mysql-client
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Wait for MySQL
+        run: |
+          for i in `seq 1 30`; do
+            mysqladmin ping -h 127.0.0.1 -uroot -proot && break
+            sleep 1
+          done
+
+      - name: Setup test database
+        env:
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/car_rental_test?serverVersion=8.0&charset=utf8mb4
+          APP_ENV: test
+          APP_DEBUG: '1'
+        run: |
+          php bin/console doctrine:database:create --env=test || true
+          php bin/console doctrine:migrations:migrate --no-interaction --env=test
+          php bin/console doctrine:fixtures:load --no-interaction --env=test || true
+
+      - name: Run PHPUnit
+        env:
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/car_rental_test?serverVersion=8.0&charset=utf8mb4
+        run: ./vendor/bin/phpunit --colors=always --testdox
